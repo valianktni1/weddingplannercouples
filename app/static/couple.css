@@ -196,3 +196,21 @@ body.couple-page:has(.couple-app.dark){background:#19251f}
 #ivory-planner.couple-app .planner-guide .planning-link{width:100%;min-width:0;text-align:left;margin:0;white-space:normal}
 #ivory-planner.couple-app .planner-guide .planning-link small{display:block;line-height:1.5;font-size:16px}
 @media(max-width:760px){#ivory-planner.couple-app .planner-guide-tools{grid-template-columns:1fr}}
+
+
+/* Couple home refresh: existing editors and shared state are retained. */
+#ivory-planner.couple-app .planning-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 24px}
+#ivory-planner.couple-app .planning-overview>div{padding:22px;border:1px solid var(--p-border);border-radius:12px;background:var(--p-surface)}
+#ivory-planner.couple-app .planning-overview strong{font:36px/1.2 Georgia,serif}
+#ivory-planner.couple-app .planning-overview strong span{font-size:21px;color:var(--p-secondary)}
+#ivory-planner.couple-app .planning-overview p{margin:8px 0 0;font-size:16px;color:var(--p-secondary)}
+#ivory-planner.couple-app .attention-grid,#ivory-planner.couple-app .planning-path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#ivory-planner.couple-app .attention-card,#ivory-planner.couple-app .planning-path-grid article{padding:22px;border:1px solid var(--p-border);border-radius:12px;background:var(--p-surface);min-width:0}
+#ivory-planner.couple-app .attention-card h3,#ivory-planner.couple-app .planning-path-grid h3{margin:10px 0;font:25px/1.25 Georgia,serif}
+#ivory-planner.couple-app .attention-card p,#ivory-planner.couple-app .planning-path-grid p{font-size:16px}
+#ivory-planner.couple-app .planning-path-grid .actions{display:flex;flex-wrap:wrap;gap:8px}
+#ivory-planner.couple-app .planning-path-grid .button,#ivory-planner.couple-app .planning-path-grid button{font-size:16px}
+#ivory-planner.couple-app .wedding-intro{border-bottom:1px solid var(--p-border);padding-bottom:24px}
+@media(max-width:1100px){#ivory-planner.couple-app .planning-path-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#ivory-planner.couple-app .planning-overview{gap:8px}#ivory-planner.couple-app .planning-overview>div{padding:14px 10px}#ivory-planner.couple-app .planning-overview strong{font-size:29px}#ivory-planner.couple-app .planning-overview p{font-size:14px}#ivory-planner.couple-app .attention-grid{grid-template-columns:1fr}}
+@media(max-width:380px){#ivory-planner.couple-app .planning-overview{grid-template-columns:1fr}#ivory-planner.couple-app .planning-overview>div{display:flex;align-items:center;gap:16px}}
