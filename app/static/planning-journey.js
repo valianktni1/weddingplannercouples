@@ -30,6 +30,19 @@
   const text=query.trim().toLocaleLowerCase('en-GB');
   return guests.filter(g=>(!text||[g.name,g.household].some(v=>(v||'').toLocaleLowerCase('en-GB').includes(text)))&&(!rsvp||g.rsvp===rsvp)&&(!attendance||g.attendance===attendance));
  }
- const api={nextStep,firstSteps,filterGuests};globalThis.ivoryJourney=api;
+ function attentionItems(state,today){
+  const items=[];
+  for(const payment of state.payments){
+   if(payment.amount>payment.paid&&payment.due&&daysBetween(payment.due,today)<=14)
+    items.push({kind:'payment',item:payment,due:payment.due,overdue:payment.due<today});
+  }
+  for(const task of state.tasks){
+   if(!task.done&&task.due&&daysBetween(task.due,today)<=14)
+    items.push({kind:'task',item:task,due:task.due,overdue:task.due<today});
+  }
+  return items.sort((a,b)=>a.due.localeCompare(b.due)||(a.kind==='payment'?-1:1)).slice(0,3);
+ }
+ const api={nextStep,firstSteps,filterGuests,attentionItems};globalThis.ivoryJourney=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();
+

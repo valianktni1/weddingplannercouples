@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.9.7
+# Ivory Digital Wedding Planner — v1.9.10
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -729,3 +729,17 @@ The model is fixed to **`gpt-6.1-sol`, medium reasoning, standard mode**, via th
 Default ceilings are **$10 per calendar month globally** and **$2 per wedding per month**, calculated in UTC. The app atomically reserves a conservative maximum before each provider call. Reported usage settles the reservation, even when a generated draft fails local checks. Uncertain timeouts retain their reserve; definite rejected requests release it. Authentication rejection pauses AI. Enforcement conservatively estimates inputs at $3/million and output/reasoning at $10/million, ignores cached-token discounts, and excludes currency conversion/taxes; the OpenAI invoice remains authoritative. Revisions and paid credits are separate from API cost budgets. Budgets reset monthly; included revision counts do not.
 
 See [docs/planning-assistant.md](docs/planning-assistant.md) for limits, operations, data protection and validation. No live API credentials or paid API calls are used in the automated tests. A real-provider pilot remains required after key setup.
+
+
+## v1.9.10: approved Bridal Studio couple design
+
+The couple planner uses the approved plum/rose design, locally embedded fonts, coloured progress summaries, clearer panels and connected guest/day/stationery shortcuts. Duplicate dashboard sections are removed. Existing editors, shared saves, invitations, accounts and permissions are retained; this release does not migrate or rewrite wedding plans. Superadmin and public wedding websites keep their own designs.
+
+In the TrueNAS shell:
+
+```bash
+cd /mnt/apps/weddingplannercouples
+(umask 022; git pull --ff-only) && bash scripts/deploy-v1910.sh
+```
+
+The updater preserves installation configuration and port 30063, backs up data, tests isolated recovery, builds a fresh image, retains previous images and prints rollback instructions before restarting only the planner web/worker. It checks version 1.9.10 and health. Refresh the app after deployment; check Home, guests, budget and the Wedding Day Hub on a phone.
