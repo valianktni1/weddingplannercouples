@@ -1,0 +1,56 @@
+/* Bridal Studio visual language, adapted to the existing couple planner. */
+body.couple-page{background:#f6f1ed}
+#ivory-planner.couple-app{--p-bg:#f6f1ed;--p-surface:#fffcf9;--p-text:#382f39;--p-secondary:#6e626e;--p-border:#dfd0da;--p-brand:#563e55;--p-on:#fff;--p-soft:#eadce6;--p-warm:#f1e5d5;--p-warning:#795b2d;--p-error:#9b4059;--g-card:#fffcf9;--g-chrome:#f0e5ed;--g-edge:#dfd0da;--g-shadow:none;background:var(--p-bg);font-family:Jost,Arial,sans-serif;max-width:none;background-image:none}
+#ivory-planner.couple-app.dark{--p-bg:#251f29;--p-surface:#332b36;--p-text:#faf1f6;--p-secondary:#d3c1d0;--p-border:#604b60;--p-brand:#e5bdd7;--p-on:#2f2231;--p-soft:#47344a;--p-warm:#4b3b30;--g-card:#332b36;--g-chrome:#2e2432;--g-edge:#604b60}
+#ivory-planner.couple-app::before,#ivory-planner.couple-app::after{display:none}
+#ivory-planner.couple-app h1,#ivory-planner.couple-app h2,#ivory-planner.couple-app h3{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;font-weight:500}
+#ivory-planner.couple-app h2{font-size:30px}#ivory-planner.couple-app h3{font-size:25px}
+#ivory-planner.couple-app .top{background:var(--p-surface);border-bottom:1px solid var(--p-border);padding:22px 36px}
+#ivory-planner.couple-app .brand{font:500 34px/1 'Cormorant Garamond',Georgia,serif;color:var(--p-text)}
+#ivory-planner.couple-app .brand small{font:400 14px/1.5 Jost,Arial,sans-serif;color:var(--p-secondary);margin-top:8px}
+#ivory-planner.couple-app .shell{grid-template-columns:235px minmax(0,1fr)}
+#ivory-planner.couple-app #ip-nav{background:var(--p-soft);border-right:1px solid var(--p-border);padding:26px 16px}
+#ivory-planner.couple-app #ip-nav::before{content:'YOUR WEDDING';display:block;font:500 13px/1.5 Jost,Arial,sans-serif;letter-spacing:.15em;color:var(--p-secondary);padding:8px 14px 20px}
+#ivory-planner.couple-app #ip-nav button{display:flex;align-items:center;gap:12px;color:var(--p-secondary);font-size:16px;padding:14px;border:0;border-radius:8px;margin:4px 0;min-height:50px;background:transparent;text-align:left}
+#ivory-planner.couple-app #ip-nav button.active{background:var(--p-brand);color:var(--p-on);box-shadow:0 4px 10px #38223512;border:0}
+#ivory-planner.couple-app .topbar{background:var(--p-surface);border-bottom:1px solid var(--p-border);padding:12px 32px}
+#ivory-planner.couple-app .topbar .button,#ivory-planner.couple-app .topbar button{min-height:40px;font-size:15px;padding:8px 12px}
+#ivory-planner.couple-app main{max-width:1500px;padding:32px 36px}
+#ivory-planner.couple-app .wedding-intro,#ivory-planner.couple-app .heading{padding:28px 30px;border:1px solid var(--p-border);border-left:4px solid #ac788a;background:var(--p-soft);border-radius:13px;margin:0 0 26px;box-shadow:none}
+#ivory-planner.couple-app .wedding-intro h1{font-size:clamp(38px,4vw,58px);margin:8px 0 10px}
+#ivory-planner.couple-app .wedding-intro p{font-size:18px;color:var(--p-secondary)}
+#ivory-planner.couple-app .wedding-monogram{background:var(--p-surface);border:1px solid var(--p-border);border-radius:50%;width:96px;height:96px;display:grid;place-content:center;font-size:30px;flex:none}
+#ivory-planner.couple-app .wedding-monogram span{display:none}
+#ivory-planner.couple-app .eyebrow{font:500 13px/1.5 Jost,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--p-secondary)}
+#ivory-planner.couple-app .panel,#ivory-planner.couple-app .home-section{background:var(--p-surface);border:1px solid var(--p-border);border-radius:13px;padding:24px;box-shadow:none;margin-bottom:22px}
+#ivory-planner.couple-app .panel h2,#ivory-planner.couple-app .home-section .section-heading h2{margin:0}
+#ivory-planner.couple-app .planning-overview{gap:16px;margin:0 0 24px}
+#ivory-planner.couple-app .planning-overview>div{border-radius:12px;border-top:3px solid #ac788a;background:#eedfe7;padding:22px 24px}
+#ivory-planner.couple-app .planning-overview>div:nth-child(2){background:#f1e6d6;border-top-color:#ad8e5f}
+#ivory-planner.couple-app .planning-overview>div:nth-child(3){background:#e7e0ef;border-top-color:#9279ab}
+#ivory-planner.couple-app .planning-overview strong{font:500 42px/1.2 'Cormorant Garamond',Georgia,serif}
+#ivory-planner.couple-app .planning-overview strong span{font-size:25px}
+#ivory-planner.couple-app.dark .planning-overview>div{background:#47344a}#ivory-planner.couple-app.dark .planning-overview>div:nth-child(2){background:#4b3b30}#ivory-planner.couple-app.dark .planning-overview>div:nth-child(3){background:#3d344e}
+#ivory-planner.couple-app .planning-path-grid article,#ivory-planner.couple-app .attention-card{background:var(--p-bg);border-radius:9px;box-shadow:none}
+#ivory-planner.couple-app .home-columns{gap:0 22px}
+#ivory-planner.couple-app .section-heading{padding-bottom:16px;margin-bottom:8px;border-bottom:1px solid var(--p-border)}
+#ivory-planner.couple-app .budget-ledger>div{border:0;padding:14px 0;font-size:18px}
+#ivory-planner.couple-app .budget-ledger>div+div{border-top:1px solid var(--p-border)}
+#ivory-planner.couple-app .budget-ledger dd{font-weight:500}
+#ivory-planner.couple-app .row{border-bottom:1px solid var(--p-border);padding:20px 8px}
+#ivory-planner.couple-app .row:nth-child(even){background:var(--p-bg)}
+#ivory-planner.couple-app button,#ivory-planner.couple-app .button{font-family:Jost,Arial,sans-serif;border-radius:8px;min-height:46px;border-color:var(--p-border);background:var(--p-surface);color:var(--p-brand)}
+#ivory-planner.couple-app button.primary,#ivory-planner.couple-app .button.primary{background:var(--p-brand);border-color:var(--p-brand);color:var(--p-on)}
+#ivory-planner.couple-app .text-action{border:0;background:none;font-size:16px}
+#ivory-planner.couple-app input:not([type=checkbox]):not([type=range]),#ivory-planner.couple-app select,#ivory-planner.couple-app textarea{background:var(--p-surface);border:1px solid var(--p-border);border-radius:8px;padding:12px;color:var(--p-text)}
+#ivory-planner.couple-app .notice,#ivory-planner.couple-app .next-step{background:var(--p-warm);border:1px solid var(--p-border);box-shadow:none;border-radius:10px}
+#ivory-planner.couple-app .planner-guide{padding:16px 22px;background:var(--p-surface);border:1px solid var(--p-border);border-radius:10px;margin:0 0 22px}
+#ivory-planner.couple-app .planner-guide summary{font-size:17px}
+#ivory-planner.couple-app .planning-link{font-family:Jost,Arial,sans-serif}
+#ivory-planner.couple-app .planning-link strong{font-size:18px}
+#ivory-planner.couple-app .quick-add-actions{display:flex;gap:10px;flex-wrap:wrap}
+#ivory-planner.couple-app .tag{background:var(--p-soft);color:var(--p-brand);border:1px solid var(--p-border);padding:5px 9px}
+#ivory-planner.couple-app .saved{background:var(--p-surface);border-top:1px solid var(--p-border)}
+#ivory-planner.couple-app .foot{color:var(--p-secondary)}
+@media(max-width:1100px){#ivory-planner.couple-app .planning-path-grid{grid-template-columns:1fr}#ivory-planner.couple-app .attention-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#ivory-planner.couple-app>.top{padding:16px}#ivory-planner.couple-app main,#ivory-planner.couple-app main.setup,#ivory-planner.couple-app #hub-main{padding:18px 12px}#ivory-planner.couple-app .wedding-intro,#ivory-planner.couple-app .heading{padding:22px 20px}#ivory-planner.couple-app .wedding-intro h1{font-size:40px}#ivory-planner.couple-app .wedding-monogram{display:none}#ivory-planner.couple-app .planning-overview{grid-template-columns:1fr;gap:10px}#ivory-planner.couple-app .planning-overview>div{display:flex;align-items:center;gap:20px;padding:16px 20px}#ivory-planner.couple-app .planning-overview p{font-size:16px;margin:0}#ivory-planner.couple-app .planning-overview strong{font-size:34px;min-width:90px}#ivory-planner.couple-app .home-section,#ivory-planner.couple-app .panel{padding:20px 16px}#ivory-planner.couple-app #couple-dock{background:var(--p-surface)}#ivory-planner.couple-app #couple-dock [aria-current]{background:var(--p-soft);color:var(--p-brand)}#ivory-planner.couple-app .quick-add-actions>*{flex:1 1 130px}}
