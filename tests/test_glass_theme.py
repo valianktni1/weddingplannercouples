@@ -24,7 +24,7 @@ def test_couple_tools_load_theme_without_mutating_shared_plan(app):
         response = client.get(route)
         assert response.status_code == 200
         html = response.get_data(as_text=True)
-        assert html.index('/static/style.css') < html.index('/static/couple.css') < html.index('/static/glass.css')
+        assert html.index('/static/style.css') < html.index('/static/couple.css') < html.index('/static/couple-studio.css') < html.index('/static/journey.css')
         assert 'id="couple-dock"' in html
         assert 'id="planner-install"' in html
     assert client.get('/api/state').json == original

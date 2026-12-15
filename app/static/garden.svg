@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 195" fill="none" stroke="#375644" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <g id="tree"><path d="M0 0q-3-34 2-82M0-32l-10-23M0-43l12-22M-4-14C-34-30-14-93 2-107 21-95 28-29 4-14"/><path d="M-5-21q-13-16-5-46m18 38q10-26 1-50M-6-63l5 15m5-14 6-17M-6-84l6 19" opacity=".6"/></g>
+  <g id="window"><path d="M0 0v-16q6-8 12 0V0Zm6 0v-19M0-10h12M-2 2h16"/></g>
+  <g id="wing"><path d="M0 0v-66l21-29h64v95Zm0-66h85M0-62h85M0-31h85M5-5h80M33-95v-13h11v13M31-108h15v-4H31z"/>
+   <use href="#window" x="11" y="-38"/><use href="#window" x="36" y="-38"/><use href="#window" x="61" y="-38"/>
+   <use href="#window" x="11" y="-9"/><use href="#window" x="36" y="-9"/><use href="#window" x="61" y="-9"/></g>
+ </defs>
+ <path d="M7 166q89-15 172-4t227-3M24 172q79-10 162-4m64 0q64-2 170-1M61 182q55-8 99-7m111 3 91-5M182 190l21-22h30l30 22"/>
+ <use href="#wing" x="101" y="160"/><use href="#wing" transform="translate(333 160) scale(-1 1)"/>
+ <path d="M186 160V80h62v80m-68-80 37-26 37 26Zm10-4 27-17 26 17Zm-5 8h64m-63 45h62m-61 28h60m-65 6h70m-45-5v-19q10-16 20 0v19m-10-26v26m-10-18h20"/>
+ <circle cx="217" cy="70" r="3"/>
+ <use href="#window" x="193" y="114"/><use href="#window" x="211" y="114"/><use href="#window" x="229" y="114"/>
+ <use href="#tree" x="73" y="161"/><use href="#tree" transform="translate(46 163) scale(.7)"/><use href="#tree" x="360" y="161"/><use href="#tree" transform="translate(391 164) scale(.78)"/>
+ <path d="M170 22q8-1 13 5 3-6 11-8m-42 16q6-1 10 4 3-5 8-5m94 1q6-2 10 2 3-6 10-6"/>
+</svg>

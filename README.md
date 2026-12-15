@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.9.10
+# Ivory Digital Wedding Planner — v1.10.0
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -743,3 +743,17 @@ cd /mnt/apps/weddingplannercouples
 ```
 
 The updater preserves installation configuration and port 30063, backs up data, tests isolated recovery, builds a fresh image, retains previous images and prints rollback instructions before restarting only the planner web/worker. It checks version 1.9.10 and health. Refresh the app after deployment; check Home, guests, budget and the Wedding Day Hub on a phone.
+
+## v1.10.0 • Our wedding journey
+
+Home suggests one action and keeps the seven chapters available in any order. Guests can be added with a name and a day or evening invitation. The other fields remain available under the guest details. The timings editor groups the existing schedule by moment. The original example times remain in the data, so check them before sharing or sending a timeline to Mark. No database migration is required.
+
+Run the following from the TrueNAS planner checkout with access to the main branch.
+
+```bash
+cd /mnt/apps/weddingplannercouples &&
+git pull --ff-only origin main &&
+sudo bash scripts/deploy-v1100.sh
+```
+
+The script prints a release-specific rollback command before changing containers. It backs up the data, tests an isolated restore, and keeps the previous images and deployment settings. Rollback returns the app to the previous images and keeps the current wedding data. After deployment check the planner on port 30063 and refresh any open planner tabs once their changes are saved.

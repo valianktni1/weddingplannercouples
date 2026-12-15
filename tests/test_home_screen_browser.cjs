@@ -19,12 +19,12 @@ const iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit
   }
   let {page,context,errors}=await visit();
   const original=await page.evaluate(()=>ivory.api('/api/state'));
-  await page.locator('#planner-install:modal').waitFor();
+  await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();
   assert.match(await page.locator('#planner-install-title').innerText(),/one tap away/);
   await page.locator('[data-install-later]').click();await page.reload();
   await page.waitForFunction(()=>document.querySelector('#ivory-planner').dataset.plannerPage);
   assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false,'repeated automatic prompt');
-  await page.locator('.top [data-couple-menu]').click();await page.locator('[data-install-open]').click();
+  await page.locator('.top [data-couple-menu]').click();await page.locator('#couple-menu [data-install-open]').click();
   await page.locator('[data-install-now]').click();assert.match(await page.locator('#planner-install-steps').innerText(),/Install app/);
   for(const width of [320,390]){
    await page.setViewportSize({width,height:460});await page.locator('#ivory-planner').evaluate(el=>el.classList.add('dark'));
@@ -36,28 +36,28 @@ const iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit
   await page.setViewportSize({width:390,height:844});await page.locator('#ivory-planner').evaluate(el=>el.classList.remove('dark'));
   await page.screenshot({path:(process.env.PLANNER_DESIGN_QA_DIR||'/tmp')+'/planner-home-screen-android.png'});
   await page.locator('[data-install-later]').click();assert.deepEqual((await page.evaluate(()=>ivory.api('/api/state'))).state,original.state);
-  await page.locator('[data-install-open]').click();
+  await page.locator('#couple-menu [data-install-open]').click();
   await page.evaluate(()=>{
    const e=new Event('beforeinstallprompt',{cancelable:true});
    e.prompt=async()=>{window.installCalls=(window.installCalls||0)+1};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e);
   });
   await page.locator('[data-install-now]').click();await page.waitForFunction(()=>!document.querySelector('#planner-install').open);assert.equal(await page.evaluate(()=>window.installCalls),1);
   assert.deepEqual(errors,[]);await context.close();
-  ({page,context,errors}=await visit(iphone));await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-now]').click();assert.match(await page.locator('#planner-install-steps').innerText(),/Share[\s\S]*Add to Home Screen/);
+  ({page,context,errors}=await visit(iphone));await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-now]').click();assert.match(await page.locator('#planner-install-steps').innerText(),/Share[\s\S]*Add to Home Screen/);
   await page.screenshot({path:(process.env.PLANNER_DESIGN_QA_DIR||'/tmp')+'/planner-home-screen-iphone.png'});
   await page.keyboard.press('Escape');assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);assert.deepEqual(errors,[]);await context.close();
   ({page,context,errors}=await visit(iphone,()=>Object.defineProperty(navigator,'standalone',{get:()=>true})));
   assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false,'standalone should not ask to install');assert.deepEqual(errors,[]);await context.close();
   ({page,context,errors}=await visit(android,()=>{Storage.prototype.getItem=()=>{throw Error('storage blocked')};Storage.prototype.setItem=()=>{throw Error('storage blocked')}}));
-  await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-later]').click();assert.deepEqual(errors,[]);await context.close();
+  await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-later]').click();assert.deepEqual(errors,[]);await context.close();
   ({page,context,errors}=await visit(android,null,'new@example.com'));
   assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false,'installation must wait until setup is finished');
   assert(['welcome','setup'].includes(await page.locator('#ivory-planner').getAttribute('data-planner-page')));
   await page.locator('#f-nameA').fill('Alex');await page.locator('#f-nameB').fill('Sam');
-  await page.locator('[data-action="setup-next"]').click();await page.locator('[data-action="setup-next"]').click();await page.locator('[data-action="setup-next"]').click();
-  await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-later]').click();assert.equal(await page.locator('#ivory-planner').getAttribute('data-planner-page'),'home');assert.deepEqual(errors,[]);await context.close();
+  await page.locator('[data-action="setup-next"]').click();
+  await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-later]').click();assert.equal(await page.locator('#ivory-planner').getAttribute('data-planner-page'),'home');assert.deepEqual(errors,[]);await context.close();
   ({page,context,errors}=await visit(samsung));
-  await page.locator('#planner-install:modal').waitFor();
+  await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();
   assert(await page.locator('[data-install-chrome]').isVisible());
   assert(await page.locator('[data-install-now]').isHidden());
   const chromeLink=await page.locator('[data-install-chrome]').getAttribute('href');
