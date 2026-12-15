@@ -10,16 +10,22 @@
   "theme_color": "#b03748",
   "icons": [
     {
-      "src": "/static/planner-icon-192.png",
+      "src": "/static/ivory-planner-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/static/planner-icon-512.png",
+      "src": "/static/ivory-planner-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/ivory-planner-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

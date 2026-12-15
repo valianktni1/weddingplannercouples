@@ -20,7 +20,7 @@ const iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit
   let {page,context,errors}=await visit();
   const original=await page.evaluate(()=>ivory.api('/api/state'));
   await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();
-  assert.match(await page.locator('#planner-install-title').innerText(),/one tap away/);
+  assert.match(await page.locator('#planner-install-title').innerText(),/Install as app/);
   await page.locator('[data-install-later]').click();await page.reload();
   await page.waitForFunction(()=>document.querySelector('#ivory-planner').dataset.plannerPage);
   assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false,'repeated automatic prompt');
@@ -58,7 +58,12 @@ const iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit
    await page.locator('[aria-current=step]').filter({hasText:String(step)}).waitFor();
    await page.locator('[data-action=setup-next]').click();
   }
-  await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();await page.locator('[data-install-later]').click();assert.equal(await page.locator('#ivory-planner').getAttribute('data-planner-page'),'home');assert.deepEqual(errors,[]);await context.close();
+  await page.locator('.story').waitFor();
+  await page.locator('#planner-install:modal').waitFor({timeout:3000});
+  await page.locator('[data-install-later]').click();
+  await page.reload();await page.locator('.story').waitFor();
+  assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);
+  assert.equal(await page.locator('#ivory-planner').getAttribute('data-planner-page'),'home');assert.deepEqual(errors,[]);await context.close();
   ({page,context,errors}=await visit(samsung));
   await page.locator('.story').waitFor();assert.equal(await page.locator('#planner-install').evaluate(d=>d.open),false);await page.locator('.story [data-install-open]').click();await page.locator('#planner-install:modal').waitFor();
   assert(await page.locator('[data-install-chrome]').isVisible());

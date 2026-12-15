@@ -169,6 +169,7 @@ async function advanceSetup(action){
   if(data.ready){
    try{sessionStorage.removeItem(stepKey)}catch{}
    navigate('home');
+   root.dispatchEvent(new CustomEvent('ivory:setup-complete'));
   }else changeStep(step+(back?-1:1));
  }finally{
   setupBusy=false;

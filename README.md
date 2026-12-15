@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.11.0
+# Ivory Digital Wedding Planner — v1.11.1
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -771,3 +771,9 @@ sudo bash scripts/deploy-v1110.sh
 ```
 
 Keep the printed rollback command. This update tests an isolated restore before switching containers. It requires no database migration. A rollback retains wedding data and private photos, but the previous interface cannot display the new planner photos. Refresh open planner tabs after saving unfinished edits.
+
+## v1.11.1 • Home screen installation
+
+After the fourth setup step saves, iOS and Android users can add the planner to their home screen or choose Maybe later. The menu remains available on subsequent visits. The app requires an internet connection.
+
+Run the deployment steps above with `scripts/deploy-v1111.sh` for this release.
