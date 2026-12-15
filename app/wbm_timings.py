@@ -83,7 +83,10 @@ def register_wbm_timings(app, db, auth, wedding, json_body, audit):
             db().execute('UPDATE wbm_timing_links SET template=?,checked_at=? WHERE booking_id=?', (json.dumps(body['template']),time.time(),body['booking_id']))
         state=json.loads(w['state'])
         # Signing in or accepting an invite alone never holds a booking email.
-        active=state['day']!=empty_state()['day'] or bool(db().execute('SELECT 1 FROM hub_events WHERE wedding_id=? LIMIT 1',(w['id'],)).fetchone())
+        # A ceremony venue alone is collected at onboarding, before timings are planned.
+        defaults=empty_state()['day']
+        defaults['venue']=state['day']['venue']
+        active=state['day']!=defaults or bool(db().execute('SELECT 1 FROM hub_events WHERE wedding_id=? LIMIT 1',(w['id'],)).fetchone())
         pending=db().execute("SELECT * FROM wbm_timing_submissions WHERE booking_id=? AND status='queued' ORDER BY created,id LIMIT 1", (body['booking_id'],)).fetchone()
         latest=db().execute('SELECT status FROM wbm_timing_submissions WHERE booking_id=? ORDER BY created DESC,id DESC LIMIT 1',(body['booking_id'],)).fetchone()
         payload=json.loads(pending['payload']) if pending else None

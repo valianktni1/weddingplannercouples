@@ -24,7 +24,7 @@ from .invitation_mail import invitation_email, SENDER_NAME
 from .day_hub import register_hub,journey as hub_journey
 from .guest_experience import GuestExperience,validate_guest_fields
 
-VERSION='1.10.0'
+VERSION='1.11.0'
 def create_app(test_config=None):
     app=Flask(__name__)
     app.config.update(DATA_DIR=os.environ.get('DATA_DIR','/data'), BACKUP_DIR=os.environ.get('BACKUP_DIR','/backups'),
@@ -359,7 +359,9 @@ def create_app(test_config=None):
     @app.get('/app')
     @auth()
     def planner():
-        w=wedding();return render_template('planner.html',readonly=w['access_until']<date.today().isoformat(),access_until=w['access_until'])
+        w=wedding()
+        photo=db().execute("SELECT id FROM uploads WHERE wedding_id=? AND kind='planner_photo'",(w['id'],)).fetchone()
+        return render_template('planner.html',planner_photo=photo['id'] if photo else '',readonly=w['access_until']<date.today().isoformat(),access_until=w['access_until'])
     @app.get('/api/state')
     @auth()
     def get_state():
@@ -553,28 +555,40 @@ def create_app(test_config=None):
     @app.get('/api/files')
     @auth()
     def list_files():
-        w=wedding();return jsonify(files=[dict(r) for r in db().execute('SELECT id,name,mime,size,kind FROM uploads WHERE wedding_id=?',(w['id'],))])
+        w=wedding();return jsonify(files=[dict(r) for r in db().execute('SELECT id,name,mime,size,kind FROM uploads WHERE wedding_id=? AND kind!="planner_photo"',(w['id'],))])
     @app.post('/api/files')
     @auth()
     def upload_file():
         w=wedding(True);rate('uploads',60,3600);f=request.files.get('file');kind=request.form.get('kind','document')
-        if not f or kind not in ['document','cover']: raise ValueError('Choose a PDF document or a cover photograph.')
+        if not f or kind not in ['document','cover','planner_photo']: raise ValueError('Choose a PDF document or a cover photograph.')
         current=db().execute('SELECT coalesce(sum(size),0) n FROM uploads WHERE wedding_id=?',(w['id'],)).fetchone()['n']
         raw=f.read(10*1024*1024+1)
         if not raw or len(raw)>10*1024*1024 or current+len(raw)>250*1024*1024: raise ValueError('Maximum 10 MB per file and 250 MB per wedding.')
         name=Path(f.filename or 'document').name[:150]
-        if kind=='cover':
+        if kind in ('cover','planner_photo'):
             try:
                 image=Image.open(io.BytesIO(raw))
                 if image.width*image.height>20000000: raise ValueError('Cover photograph exceeds 20 megapixels. Resize it before uploading.')
-                image.verify();image=Image.open(io.BytesIO(raw));image=ImageOps.exif_transpose(image);image.thumbnail((2400,2400));out=io.BytesIO();image.convert('RGB').save(out,'JPEG',quality=88);raw=out.getvalue()
+                image.verify();image=Image.open(io.BytesIO(raw));image=ImageOps.exif_transpose(image);image.thumbnail((1400,1400) if kind=='planner_photo' else (2400,2400));out=io.BytesIO();image.convert('RGB').save(out,'JPEG',quality=88);raw=out.getvalue()
             except (UnidentifiedImageError,ValueError,OSError,Image.DecompressionBombError): raise ValueError('Choose a valid JPEG, PNG or WebP image.')
             mime='image/jpeg';suffix='.jpg'
         else:
             if not raw.startswith(b'%PDF-'): raise ValueError('Only PDF supplier documents are accepted.')
             mime='application/pdf';suffix='.pdf'
+        old=None
+        if kind=='planner_photo':
+            # Serialise replacement checks for partners updating the same photo.
+            db().execute('BEGIN IMMEDIATE')
+            old=db().execute("SELECT * FROM uploads WHERE wedding_id=? AND kind='planner_photo'",(w['id'],)).fetchone()
+            if request.form.get('previous','')!=(old['id'] if old else ''):
+                abort(409,description='Your partner changed the photograph. Reload to see their choice first.')
+            name='Our wedding.jpg'
         uid=secrets.token_hex(16);folder=Path(app.config['DATA_DIR'])/'files'/w['id'];folder.mkdir(exist_ok=True);path=folder/(uid+suffix);path.write_bytes(raw)
         db().execute('INSERT INTO uploads VALUES(?,?,?,?,?,?,?,?)',(uid,w['id'],name,str(path),mime,len(raw),kind,time.time()))
+        if old:
+            db().execute('DELETE FROM uploads WHERE id=? AND wedding_id=?',(old['id'],w['id']))
+            g.on_commit=getattr(g,'on_commit',[])
+            g.on_commit.append(lambda:attachment_path(old).unlink(missing_ok=True))
         audit('File uploaded',w['id']);return jsonify(id=uid)
     @app.get('/api/files/<uid>')
     @auth()

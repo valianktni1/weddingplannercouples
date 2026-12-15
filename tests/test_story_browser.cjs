@@ -16,7 +16,10 @@ const assert=require('node:assert/strict');
   await page.fill('[name=password]','test-only-long-password');
   await page.click('button.primary');
   await page.fill('#f-nameA','Hannah');await page.fill('#f-nameB','James');
-  await action('setup-next');await page.waitForSelector('.story-next');
+  for(let step=1;step<=4;step++){
+   await page.locator('[aria-current=step]').filter({hasText:String(step)}).waitFor();
+   await page.locator('[data-action=setup-next]').click();
+  }await page.waitForSelector('.story-next');
   assert.equal(await page.locator('dialog[open]').count(),0);
   assert.equal(await page.locator('.mark-review:visible').count(),0);
   await action('start-booking');await page.fill('#f-supplierName','Meadow Hall');

@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.10.0
+# Ivory Digital Wedding Planner — v1.11.0
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -757,3 +757,17 @@ sudo bash scripts/deploy-v1100.sh
 ```
 
 The script prints a release-specific rollback command before changing containers. It backs up the data, tests an isolated restore, and keeps the previous images and deployment settings. Rollback returns the app to the previous images and keeps the current wedding data. After deployment check the planner on port 30063 and refresh any open planner tabs once their changes are saved.
+
+## v1.11.0 • Lifestyle planner
+
+New couples confirm their names, date and ceremony venue and can choose a private photograph. Saved details survive a reload. The current step is remembered in the same browser tab. Existing ready plans go straight to Home. Tap the photograph to change it. The planner uses a Weddings By Mark confetti photograph by default. Personal uploads use the existing wedding file storage and are excluded from guest website and stationery selectors. Venue entry alone no longer marks photography timings as active.
+
+Run in the TrueNAS shell with access to the main branch.
+
+```bash
+cd /mnt/apps/weddingplannercouples &&
+git pull --ff-only origin main &&
+sudo bash scripts/deploy-v1110.sh
+```
+
+Keep the printed rollback command. This update tests an isolated restore before switching containers. It requires no database migration. A rollback retains wedding data and private photos, but the previous interface cannot display the new planner photos. Refresh open planner tabs after saving unfinished edits.

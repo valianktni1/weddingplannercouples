@@ -2,7 +2,7 @@
 const root=document.getElementById('ivory-planner'),main=root.querySelector('#ip-main'),nav=root.querySelector('#ip-nav'),status=root.querySelector('#ip-status');
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London'}).format(new Date());let page='welcome',setupBusy=false,undoState=null,storageOK=false,calYear=2027,calMonth=4,selectedDate='2027-05-22',mode='guests',guestQuery='',guestRsvp='',guestAttendance='';const sim={a:0,b:0,travel:0,ceremony:0,photos:0};
 const empty=()=>({version:3,ready:false,demo:false,names:['',''],email:'',date:'',budget:null,priorities:[],suppliers:[],payments:[],tasks:[],guests:[],groups:[],events:[],notes:'',noteScope:'Couple only',invite:{email:'',status:'Not invited'},reminders:{weekly:false,payments:true},stage:'planning',theme:'system',day:{ceremony:780,ceremonyMinutes:30,meal:960,mealConfirmed:false,groupsMinutes:20,portraits:20,confetti:15,seating:15,firstDance:1170,lightEnd:null,mornings:[{ready:735,travel:15,loading:15,location:''},{ready:735,travel:15,loading:15,location:''}],venue:'',receptionVenue:'',receptionTravel:0}});
-let server;try{server=await ivory.api('/api/state')}catch(e){main.textContent=e.message;return}let data=server.state,revision=server.revision,readonly=server.readonly,saveQueue=Promise.resolve(),saveFailed=false,pendingSaves=0,draftDirty=false,lastSaveError=null;let acknowledged=ivoryMerge.clone(data),intentShadow=ivoryMerge.clone(data);storageOK=true;if(data.ready)page=location.hash.slice(1)||'home';else page='setup';const firstDue=data.payments.filter(p=>p.amount>p.paid&&p.due).sort((a,b)=>a.due.localeCompare(b.due))[0]?.due||today;selectedDate=firstDue;calYear=Number(firstDue.slice(0,4));calMonth=Number(firstDue.slice(5,7))-1;
+let server;try{server=await ivory.api('/api/state')}catch(e){main.textContent=e.message;return}let data=server.state,revision=server.revision,readonly=server.readonly,saveQueue=Promise.resolve(),saveFailed=false,pendingSaves=0,draftDirty=false,lastSaveError=null;let acknowledged=ivoryMerge.clone(data),intentShadow=ivoryMerge.clone(data);storageOK=true;if(data.ready||readonly)page=location.hash.slice(1)||'home';else page='setup';const firstDue=data.payments.filter(p=>p.amount>p.paid&&p.due).sort((a,b)=>a.due.localeCompare(b.due))[0]?.due||today;selectedDate=firstDue;calYear=Number(firstDue.slice(0,4));calMonth=Number(firstDue.slice(5,7))-1;
 
 const id=()=>Math.random().toString(36).slice(2,10),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'£'+Number(n).toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:2}),clock=n=>n===null?'Not set':Math.floor(n/60).toString().padStart(2,'0')+':'+(n%60).toString().padStart(2,'0'),minutes=s=>s?Number(s.slice(0,2))*60+Number(s.slice(3,5)):null;
 const dateText=s=>s?new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'Date not decided';
@@ -15,7 +15,7 @@ const names=()=>data.names.map((n,i)=>n||'Partner '+(i+1)),couple=()=>names().jo
 const header=(title,desc,actions='')=>`<div class="heading"><div><div class="eyebrow">${esc(couple())} · ${dateText(data.date)}</div><h1>${title}</h1><p class="muted">${desc}</p></div><div class="actions">${actions}</div></div><div id="ip-extra" class="insert" hidden></div>`;
 const navs=[['home','Our wedding','house'],['tasks','Our checklist','list-checks'],['money','Our budget','wallet'],['suppliers','Suppliers','contact'],['calendar','Calendar','calendar'],['guests','Guests & photos','users'],['day','Build our timings','calendar-days'],['test','Check our timings','timer'],['final','Review & export','file-text'],['account','Our settings','settings']];
 const addOnArrival=data.ready&&page==='add'&&!readonly;
-if(data.ready&&!navs.some(n=>n[0]===page))page='home';
+if((data.ready||readonly)&&!navs.some(n=>n[0]===page))page='home';
 window.ivoryCoupleNavigate=p=>{if(navs.some(n=>n[0]===p))navigate(p)};
 const remaining=p=>Math.max(0,p.amount-p.paid),paidFor=s=>data.payments.filter(p=>p.supplier===s.id).reduce((n,p)=>n+p.paid,0),scheduledFor=s=>data.payments.filter(p=>p.supplier===s.id).reduce((n,p)=>n+p.amount,0);
 const totals=()=>({booked:data.suppliers.filter(s=>s.booked&&s.total!==null).reduce((n,s)=>n+s.total,0),paid:data.payments.reduce((n,p)=>n+p.paid,0),unknown:data.suppliers.filter(s=>s.booked&&s.total===null).length});
@@ -23,7 +23,7 @@ const outstanding=()=>data.payments.filter(p=>remaining(p)>0).sort((a,b)=>(a.due
 const supplierName=p=>data.suppliers.find(s=>s.id===p.supplier)?.name||'Supplier';
 function updateSaveIndicator(){
 const bar=root.querySelector('#ip-save');if(!bar)return;
-bar.textContent=window.ivoryPreview?'Preview only · sample data':draftDirty&&!saveFailed&&!pendingSaves?'Unsaved changes · tap Save when ready':saveFailed?'Not saved — your unsaved copy is retained':pendingSaves?'Saving… '+pendingSaves+' change'+(pendingSaves===1?'':'s'):readonly?'View only · Editing access has ended':'All changes saved';
+bar.textContent=window.ivoryPreview?'Preview only · sample data':draftDirty&&!saveFailed&&!pendingSaves?(page==='setup'?'Your changes save when you continue':'Unsaved changes · tap Save when ready'):saveFailed?'Not saved — your unsaved copy is retained':pendingSaves?'Saving… '+pendingSaves+' change'+(pendingSaves===1?'':'s'):readonly?'View only · Editing access has ended':'All changes saved';
 const recovery=root.querySelector('#ip-save-error');if(recovery)recovery.hidden=!saveFailed;
 }
 function save(message='Changes saved.',savedArea=null){
@@ -41,7 +41,7 @@ saveQueue=saveQueue.then(async()=>{
   const canonical=result.state||toSave;revision=result.revision;
   data=ivoryMerge.merge(snapshot,data,canonical);acknowledged=ivoryMerge.clone(canonical);
   rememberPlanningArea(savedArea,true);
-  if(!draftDirty&&(root.querySelector('#ip-extra')?.hidden??true))render();if(message)status.textContent=message;
+  if(!setupBusy&&!photoBusy&&!draftDirty&&(root.querySelector('#ip-extra')?.hidden??true))render();if(message)status.textContent=message;
  }catch(err){saveFailed=true;lastSaveError=err;status.textContent=err.message+' Your unsaved plan is available below.';root.querySelector('#ip-save-error-text').textContent=status.textContent;status.scrollIntoView({block:'nearest'});}
 }).finally(()=>{pendingSaves--;updateSaveIndicator()});return saveQueue;
 }
@@ -68,10 +68,112 @@ function open(html){
  const slot=root.querySelector('#ip-extra');slot.hidden=false;updateSaveIndicator();slot.innerHTML=html+`<div style="margin-top:16px">${btn('Cancel','cancel')}</div>`;const first=[...slot.querySelectorAll('input,select,textarea')].find(el=>el.getClientRects().length);
  first?.focus({preventScroll:true});
  slot.scrollIntoView({block:'start',behavior:'instant'})}
-function navigate(p){if(draftDirty&&!confirm('Leave this unfinished form? Your typed changes have not been saved.'))return;root.dispatchEvent(new CustomEvent('ivory:leaving-page'));draftDirty=false;if(p==='guests'&&page!=='guests'){mode='guests';guestQuery=guestRsvp=guestAttendance=''}page=p;rememberPlanningArea(p);nav.classList.remove('menu-open');root.querySelector('.mobile-menu').setAttribute('aria-expanded','false');render();return true}
+function navigate(p){if(photoBusy||setupBusy&&p!=='home')return;if(draftDirty&&!confirm('Leave this unfinished form? Your typed changes have not been saved.'))return;root.dispatchEvent(new CustomEvent('ivory:leaving-page'));draftDirty=false;if(p==='guests'&&page!=='guests'){mode='guests';guestQuery=guestRsvp=guestAttendance=''}page=p;rememberPlanningArea(p);nav.classList.remove('menu-open');root.querySelector('.mobile-menu').setAttribute('aria-expanded','false');render();return true}
 function welcome(){return header('Your shared planner','Continue with your wedding details.',btn('Open our plans','home',true))}
+const stepKey='ivory:setup:'+root.querySelector('#planner-install')?.dataset.installKey;
+let step=1,photoId=main.dataset.photo||'',photoBusy=false;
+try{
+ const prior=Number(sessionStorage.getItem(stepKey));
+ if(!data.ready&&Number.isInteger(prior)&&prior>=1&&prior<=4)step=prior;
+}catch{}
+const picture=()=>photoId?'/api/files/'+encodeURIComponent(photoId):'/static/our-wedding.webp';
+function photoFields(){
+ return `<div class="photo-fields"><img src="${picture()}" alt="${photoId?'Our planner photograph':'Sample wedding photograph'}">
+ <p>${photoId?'This photo is shared with your partner.':'This is a sample photo. Choose one of you two whenever you like.'} Your planner photo stays off your guest website. Tap the picture on Home to change it later.</p>
+ <label class="field"><span>${photoId?'Replace photo':'Choose a photo'}</span><input type="file" id="planner-photo" accept="image/jpeg,image/png,image/webp"></label>
+ <small>JPEG, PNG or WebP up to 10 MB and 20 megapixels.</small>
+ <p role="alert" class="photo-feedback"></p>${btn('Clear selection','photo-clear',false,'class="text-action"')}${photoId?btn('Remove photo','photo-remove',false,'class="text-action"'):''}</div>`;
+}
 function setup(){
- return `<div class="setup"><div class="eyebrow">Getting started</div><h1>Open your wedding planner</h1><p>Check your names and wedding date. If you haven’t set a date, leave it blank.</p><section class="panel"><div class="fields">${field('Your name','nameA',data.names[0],'text','maxlength="60"')}${field('Your partner’s name','nameB',data.names[1],'text','maxlength="60"')}${field('Wedding date, if decided','weddingDate',data.date,'date')}</div><p>You can add bookings and set a budget as you go. Invite your partner from Our settings whenever you’re ready.</p><div class="actions">${btn('Open our planner','setup-next',true,readonly||setupBusy?'disabled':'')}</div></section></div>`;
+ const labels=['Your names','Wedding date','Venue','Photo'];
+ const heading=['Who’s getting married?', 'When’s the big day?', 'Where will you say “I do”?', 'Make it yours'];
+ const hint=['First names are fine. You can invite your partner once you’re in.','We’ll count down to your wedding. If you’re still deciding, come back to this later.','Just the name of your ceremony venue is enough. We’ll put it in your wedding day plan.','Choose a photo together or add one later.'];
+ const fields=step===1?field('Your name','nameA',data.names[0],'text','maxlength="60"')+field('Your partner’s name','nameB',data.names[1],'text','maxlength="60"'):
+  step===2?field('Wedding date','weddingDate',data.date,'date'):
+  step===3?field('Ceremony venue','venue',data.day.venue,'text','maxlength="120"'):photoFields();
+ return `<section class="setup first-visit"><div class="eyebrow">Step ${step} of 4</div>
+ <ol class="step-track">${labels.map((label,i)=>`<li ${i+1===step?'aria-current="step"':''} class="${i<step?'reached':''}"><span>${i+1}</span>${label}</li>`).join('')}</ol>
+ <h1 tabindex="-1">${heading[step-1]}</h1><p>${hint[step-1]}</p>
+ <div class="step-fields">${fields}</div>
+ ${btn(step===4?'Open our planner':'Continue','setup-next',true)}
+ <div class="step-links">${step>1?btn('Back','setup-back',false,'class="text-action"'):''}
+ ${step>1&&step<4?btn('Skip for now','setup-skip',false,'class="text-action"'):''}</div>
+ </section>`;
+}
+function changeStep(n){
+ step=n;
+ try{sessionStorage.setItem(stepKey,String(step))}catch{}
+ render();
+ root.querySelector('.page-content').scrollTop=0;
+ if(!matchMedia('(max-width:760px)').matches)window.scrollTo(0,0);
+ main.querySelector('h1')?.focus({preventScroll:true});
+}
+async function changePhoto(remove=false){
+ const input=main.querySelector('#planner-photo'),file=input?.files[0];
+ if(!remove&&!file)return true;
+ if(photoBusy||readonly||saveFailed)return false;
+ if(remove&&(!photoId||!confirm('Remove this photo from your shared planner?')))return false;
+ const feedback=main.querySelector('.photo-feedback');
+ photoBusy=true;
+ feedback.textContent=remove?'Removing photo…':'Saving your photo…';
+ input.disabled=true;
+ try{
+  if(remove){
+   await ivory.api('/api/files/'+encodeURIComponent(photoId),{method:'DELETE'});
+   photoId='';
+  }else{
+   if(file.size>10485760)throw Error('Please choose a photograph smaller than 10 MB.');
+   const form=new FormData();
+   form.append('file',file);form.append('kind','planner_photo');form.append('previous',photoId);
+   const result=await ivory.api('/api/files',{method:'POST',body:form});
+   photoId=result.id;
+  }
+  draftDirty=false;
+  return true;
+ }catch(err){
+  feedback.textContent=err.message+' You can clear your choice and try again later.';
+  feedback.scrollIntoView({block:'nearest'});
+  return false;
+ }finally{photoBusy=false;input.disabled=false}
+}
+async function advanceSetup(action){
+ if(setupBusy||photoBusy||readonly||saveFailed)return;
+ const back=action==='setup-back',skip=action==='setup-skip';
+ if(step===4&&back){
+  if(draftDirty&&!confirm('Leave this photo choice and go back?'))return;
+  draftDirty=false;changeStep(3);return;
+ }
+ const stage=main.querySelector('.first-visit');
+ if(!stage)return;
+ setupBusy=true;
+ stage.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{
+  if(step===4){
+   if(!await changePhoto())return;
+   data.ready=true;
+  }else if(!skip){
+   if(step===1)data.names=[val('nameA').trim(),val('nameB').trim()];
+   if(step===2){
+    const input=main.querySelector('#f-weddingDate');
+    if(!input.reportValidity())return;
+    data.date=input.value;
+   }
+   if(step===3)data.day.venue=val('venue').trim();
+  }
+  draftDirty=false;
+  if(!skip&&JSON.stringify(data)!==JSON.stringify(acknowledged)){
+   stage.querySelectorAll('input').forEach(el=>el.disabled=true);
+   await save('');
+  }
+  if(saveFailed)return;
+  if(data.ready){
+   try{sessionStorage.removeItem(stepKey)}catch{}
+   navigate('home');
+  }else changeStep(step+(back?-1:1));
+ }finally{
+  setupBusy=false;
+  stage.querySelectorAll('button,input').forEach(el=>el.disabled=false);
+ }
 }
 function paymentRows(list,editing=true){return list.length?list.map(p=>`<div class="row"><div><h3>${esc(supplierName(p))} · ${esc(p.title)}</h3><p class="muted">${money(remaining(p))} remaining of ${money(p.amount)} · ${p.due?dateText(p.due):'Due date not set'}</p>${p.paid?`<p class="muted">${money(p.paid)} marked as paid${p.paidDate?' · '+dateText(p.paidDate):''}</p>`:''}${remaining(p)>0&&p.due&&p.due<today?'<span class="tag">Overdue</span>':''}${!remaining(p)?'<span class="tag">Marked as paid</span>':''}</div><div class="actions">${editing?btn('Record payment','record-payment',false,`data-id="${p.id}"`)+btn('Edit','edit-payment',false,`data-id="${p.id}"`):''}</div></div>`).join(''):'<p class="empty">No payments entered.</p>'}
 function dayJourney(current){return `<p class="timing-note">Check the example times before sharing. ${data.day.ceremony===780?'Is your ceremony at 13:00?':''} ${markReview()}</p><nav class="day-journey" aria-label="Wedding-day planning steps"><p>Build your timings, check they work, then review and share.</p><div>${[['day','1. Build our timings'],['test','2. Check our timings'],['final','3. Review & export']].map(([key,label])=>btn(label,key,key===current,key===current?'aria-current="step"':'')).join('')}<a class="button" href="/hub">4. Share our day</a></div></nav>`}
@@ -148,14 +250,35 @@ function home(){
  const recent=recentPlanningArea();
  const resume=navs.find(([key])=>key===recent);
  const otherDates=urgent.slice(1).map(({kind,item,due})=>btn(esc(item.title)+' · '+dateText(due),kind==='payment'?'record-payment':'tasks',false,`data-id="${esc(item.id)}"`)).join('');
+ const totalsNow=totals();
+ const due=Math.max(0,totalsNow.booked-totalsNow.paid);
+ const icons={
+  guests:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q5 1 5 7',
+  money:'M21 8H5a2.5 2.5 0 0 1 0-5h13v5M2.5 5v13q0 2 2 2H21V8M21 12h-5v4h5',
+  day:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-8 8-3-3q-1-3 3-1 4-2 3 1z',
+  suppliers:'M4 21V9L12 3l8 6v12M2 21h20M9 21v-7h6v7M11 9h2'
+ };
+ const cards=[
+  ['guests','Guests',guests?guests+' on the list':'Start a list'],
+  ['money','Budget',totalsNow.unknown?'Check prices':totalsNow.booked?money(due)+' left to pay':data.budget?money(data.budget)+' planned':'Costs & payments'],
+  ['day','Our day',data.day.mealConfirmed?clock(data.day.meal)+' meal':'Plan the timings'],
+  ['suppliers','Suppliers',booked.length?booked.length+' booked':'Add a booking']
+ ];
+ const tools=cards.map(([key,name,sub])=>btn(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg><strong>${name}</strong><small>${sub}</small>`,key,false,'class="life-tile"')).join('');
+ const photo=`<img src="${picture()}" alt="">`;
  return `<div class="story">
- <section class="story-cover wedding-intro"><div class="eyebrow">${countdown}</div><h1>${esc(couple())}</h1><p>${dateText(data.date)}</p></section>
+ <section class="story-cover wedding-intro"><div class="eyebrow">${countdown}</div><h1>${esc(names()[0])} <em>&amp;</em> ${esc(names()[1])}</h1><p>${dateText(data.date)}</p>
+ ${readonly||window.ivoryPreview?photo:btn(photo,'edit-photo',false,'class="portrait" aria-label="Change our planner photograph"')}</section>
  <div id="ip-extra" class="insert" hidden></div>
- <div class="story-layout"><div>
+ <div class="story-layout">
  <section class="story-next"><div class="eyebrow">Your next step</div><h2>${title}</h2><p>${detail}</p><div class="actions">${action}</div>
  ${otherDates?'<div class="actions more-dates">'+otherDates+'</div>':''}</section>
- <div class="story-shortcuts">${resume&&!finished?btn('Continue · '+esc(resume[1]),recent):''}${btn('Checklist','tasks')}${btn('Calendar','calendar')}${readonly?'':btn('Add something','story-add',false,'class="story-desktop-add"')}</div>
- </div><section class="chapters"><h2>Our wedding journey</h2>${chapterList}</section></div>
+ <section class="plans"><div class="life-row"><h2>Our plans</h2>${btn('See journey','see-journey',false,'class="text-action"')}</div>
+ <div class="life-grid">${tools}</div></section>
+ <section class="life-tasks"><div class="life-row"><h2>Checklist</h2>${btn('See all','tasks',false,'class="text-action"')}</div>
+ ${tasks.slice(0,3).map(t=>`<label class="check"><input type="checkbox" data-task="${esc(t.id)}" ${readonly?'disabled':''}><span>${esc(t.title)}</span></label>`).join('')||'<p class="muted">No outstanding tasks.</p>'}
+ <div class="story-shortcuts">${btn('Calendar','calendar')}${readonly?'':btn('Add something','story-add',false,'class="story-desktop-add"')}${resume&&!finished?btn('Continue · '+esc(resume[1]),recent):''}</div></section>
+ </div><section class="chapters"><h2 tabindex="-1">Our wedding journey</h2>${chapterList}</section>
  ${plannerGuide()}${!window.ivoryPreview&&root.querySelector('#planner-install')?'<button type="button" data-install-open>Add planner to home screen</button>':''}</div>`;
 }
 function markReview(){
@@ -213,11 +336,15 @@ ${d.mornings.map((m,i)=>section('morning'+i,esc(names()[i])+'’s morning',`${fi
 }
 function detailsForm(){open(`<h2>Our details</h2><div class="fields">${field('Your name','nameA',data.names[0],'text','maxlength="60"')}${field('Partner’s name','nameB',data.names[1],'text','maxlength="60"')}${field('Wedding date, if decided','weddingDate',data.date,'date')}${field('Budget, if decided (£)','budget',data.budget??'','number','min="1" step="0.01"')}${field('Wedding timezone','timezone',data.timezone||'Europe/London')}</div>${['Time with guests','Relaxed photographs','Great food','A proper party','A quiet moment together'].map((p,i)=>check(p,'priority'+i,data.priorities.includes(p))).join('')}${btn('Save details','save-details',true)}`)}
 function exportPlan(scope){let text=couple()+'\n'+dateText(data.date)+'\n\n';if(scope!=='venue')text+=schedule().map(e=>clock(e.at)+' '+e.title+' — '+e.note).join('\n');if(scope==='party')text+='\n\nPrivate notes, payments and supplier details excluded.';if(scope==='photo'){text+='\n\nPHOTO GROUPS\n'+data.groups.map(g=>g.title+' — '+g.minutes+' min estimated').join('\n');if(data.noteScope==='Photographer handover'&&data.notes)text+='\n\nNOTE FOR PHOTOGRAPHER\n'+data.notes;}if(scope==='venue'||scope==='full'){text+='\n\nACCEPTED GUESTS\n'+data.guests.filter(g=>g.rsvp==='Accepted').map(g=>[g.name,g.attendance,'Meal: '+(g.meal||'TO CONFIRM'),'Diet: '+(g.diet||'TO CONFIRM'),'Access: '+(g.access||'None noted'),'Table: '+(g.table||'TO CONFIRM')].join(' | ')).join('\n');}if(scope==='full'){text+='\n\nSUPPLIERS\n'+data.suppliers.map(s=>s.name+' | '+(s.total===null?'PRICE UNKNOWN':money(s.total))+' | '+s.contact).join('\n')+'\n\nPAYMENTS\n'+data.payments.map(p=>supplierName(p)+' '+p.title+' | '+money(p.amount)+' | Paid '+money(p.paid)+' | Due '+(p.due||'NOT SET')).join('\n')+'\n\nPRIVATE NOTE\n'+data.notes+'\n\nFULL DATA BACKUP\n'+JSON.stringify(data,null,2);}open(`<h2>${scope==='full'?'Your private full export':scope==='venue'?'Venue guest list':scope==='photo'?'Photographer handover':'Wedding-party plan'}</h2><p>Review this before copying or sharing it. This does not send it to anyone. Copy the text into your own message or document.</p><label class="field"><span>Copy-ready text (select and copy to keep a file)</span><textarea rows="12" readonly>${esc(text)}</textarea></label>`)}
-function render(){status.setAttribute('role','status');status.textContent='';const setupPage=page==='welcome'||page==='setup';root.querySelector('.shell').style.display=setupPage?'block':'';nav.style.display=setupPage?'none':'';nav.innerHTML=setupPage?'':navs.map(([p,t,ic])=>`<button type="button" data-page="${p}" class="${p===page?'active ':''}cursor-interaction" ${p===page?'aria-current="page"':''}><i data-lucide="${ic}" aria-hidden="true"></i>${t}</button>`).join('');root.querySelector('.mobile-menu').textContent='Menu · '+(navs.find(n=>n[0]===page)?.[1]||'Getting started');root.querySelector('.mobile-menu').hidden=setupPage;main.innerHTML=({welcome,setup,home,day,test:rehearsal,calendar,money:moneyPage,suppliers,guests:guestPage,tasks,final:finalPage,account}[page])();if(page==='test')calc();updateSaveIndicator();root.dispatchEvent(new CustomEvent('ivory:page',{detail:{page,setup:setupPage}}));if(!setupPage&&!window.ivoryPreview)history.replaceState(null,'','#'+page);if(globalThis.lucide)globalThis.lucide.createIcons({attrs:{width:20,height:20}})}
+function render(){
+ const badge=root.querySelector('.planner-menu-toggle .initials');
+ if(badge)badge.textContent=data.names.map(n=>Array.from(n.trim())[0]||'').join('').toUpperCase()||'☰';
+ status.setAttribute('role','status');status.textContent='';const setupPage=page==='welcome'||page==='setup';root.querySelector('.shell').style.display=setupPage?'block':'';nav.style.display=setupPage?'none':'';nav.innerHTML=setupPage?'':navs.map(([p,t,ic])=>`<button type="button" data-page="${p}" class="${p===page?'active ':''}cursor-interaction" ${p===page?'aria-current="page"':''}><i data-lucide="${ic}" aria-hidden="true"></i>${t}</button>`).join('');root.querySelector('.mobile-menu').textContent='Menu · '+(navs.find(n=>n[0]===page)?.[1]||'Getting started');root.querySelector('.mobile-menu').hidden=setupPage;main.innerHTML=({welcome,setup,home,day,test:rehearsal,calendar,money:moneyPage,suppliers,guests:guestPage,tasks,final:finalPage,account}[page])();if(page==='test')calc();updateSaveIndicator();root.dispatchEvent(new CustomEvent('ivory:page',{detail:{page,setup:setupPage}}));if(!setupPage&&!window.ivoryPreview)history.replaceState(null,'','#'+page);if(globalThis.lucide)globalThis.lucide.createIcons({attrs:{width:20,height:20}})}
 function upsert(list,obj){const i=list.findIndex(x=>x.id===obj.id);if(i<0)list.push(obj);else list[i]=obj}
 function finiteAmount(raw){const n=Number(raw);return raw!==''&&Number.isFinite(n)&&n>=0&&n<=10000000&&Math.abs(Math.round(n*100)-n*100)<0.00001}
 function removeEntity(type,entity){open(`<h2>Remove this ${type}?</h2><p>${esc(entity.title||entity.name)}</p><p>Related payments or deadlines will be removed too. You can undo the last change.</p>${btn('Remove','confirm-remove',true,`data-type="${type}" data-id="${entity.id}"`)}`)}
 root.addEventListener('click',async e=>{
+if(photoBusy){e.preventDefault();return}
 if(e.target.closest('[data-open-add]')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
  e.preventDefault();
  if(!readonly&&navigate('home'))addSomething();
@@ -236,17 +363,54 @@ if(e.target.closest('[data-open-add]')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
   const fresh=await ivory.api('/api/state');data=fresh.state;revision=fresh.revision;acknowledged=ivoryMerge.clone(data);intentShadow=ivoryMerge.clone(data);draftDirty=false;render();status.textContent=a==='save-invite'?'Partner invitation queued.':a==='cancel-invite'?'Pending invitation cancelled.':a==='support-grant'?'30-minute support permission granted.':a==='revoke-sessions'?'Other sign-in sessions revoked.':'Support access revoked.';
  }catch(err){error(err.message)}
 },true);
-window.addEventListener('beforeunload',e=>{if(pendingSaves>0||saveFailed||draftDirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(photoBusy||pendingSaves>0||saveFailed||draftDirty){e.preventDefault();e.returnValue=''}});
 document.getElementById('buy-access').addEventListener('click',async()=>{try{await saveQueue;if(saveFailed)throw Error('Resolve the save error before opening checkout.');const info=await ivory.api('/api/billing');if(info.already_active){location.assign('/upgrade');return}if(!info.enabled&&!info.payment_request&&!info.paypal_request)throw Error('Checkout is not open. Ask Ivory Digital for access.');if(['paypalme','bank'].includes(info.provider)||info.payment_request||info.paypal_request){location.assign('/upgrade');return}if(!confirm('Pay £'+(info.price_pence/100).toFixed(2)+' once for both partners. Access until '+info.access_until+'. Refund terms: '+info.refund_terms))return;const result=await ivory.api('/api/checkout',{method:'POST',body:{}});location.assign(result.url)}catch(e){error(e.message)}});
 root.addEventListener('input',e=>{if(e.target.id==='f-guestSearch'){guestQuery=e.target.value;updateGuestResults();return}if(e.target.type!=='range'&&(e.target.closest('#ip-extra')||page==='setup'))draftDirty=true;updateSaveIndicator();if(e.target.dataset.sim){sim[e.target.dataset.sim]=Number(e.target.value);root.querySelector('#out-'+e.target.dataset.sim).textContent=e.target.value+' min';calc()}});
-root.addEventListener('change',e=>{if(['f-guestRsvp','f-guestAttendance'].includes(e.target.id)){guestRsvp=val('guestRsvp');guestAttendance=val('guestAttendance');updateGuestResults();return}if(e.target.closest('#ip-extra')||['f-weekly','f-paymentReminders'].includes(e.target.id))draftDirty=true;updateSaveIndicator();if(e.target.dataset.task){if(draftDirty&&!confirm('Discard your unfinished changes?')){e.target.checked=!e.target.checked;return}mutate(()=>{data.tasks.find(t=>t.id===e.target.dataset.task).done=e.target.checked},'Checklist updated.')}});
+root.addEventListener('change',e=>{
+ if(e.target.id!=='planner-photo')return;
+ const input=e.target,file=input.files[0],preview=main.querySelector('.photo-fields img');
+ const note=main.querySelector('.photo-feedback');
+ note.textContent='';preview.src=picture();
+ input.classList.toggle('chosen',!!file);
+ if(!file){draftDirty=false;updateSaveIndicator();return}
+ if(file.size>10485760||!['image/jpeg','image/png','image/webp'].includes(file.type)){
+  note.textContent='Choose a JPEG, PNG or WebP up to 10 MB, or clear this choice.';
+  return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{if(input.files[0]===file)preview.src=reader.result};
+ reader.readAsDataURL(file);
+});
+root.addEventListener('change',e=>{if(['f-guestRsvp','f-guestAttendance'].includes(e.target.id)){guestRsvp=val('guestRsvp');guestAttendance=val('guestAttendance');updateGuestResults();return}if(e.target.id==='planner-photo'){draftDirty=!!e.target.files.length;updateSaveIndicator();return}if(e.target.closest('#ip-extra')||['f-weekly','f-paymentReminders'].includes(e.target.id))draftDirty=true;updateSaveIndicator();if(e.target.dataset.task){if(draftDirty&&!confirm('Discard your unfinished changes?')){e.target.checked=!e.target.checked;return}mutate(()=>{data.tasks.find(t=>t.id===e.target.dataset.task).done=e.target.checked},'Checklist updated.')}});
 root.addEventListener('click',async e=>{
+if(photoBusy){e.preventDefault();return}
 if(e.target.closest('[data-open-add]')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
  e.preventDefault();
  if(!readonly&&navigate('home'))addSomething();
  return;
 }
 const b=e.target.closest('button');if(!b)return;const a=b.dataset.action,k=b.dataset.id;
+if(a==='see-journey'){
+ const heading=main.querySelector('.chapters h2');
+ heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});return;
+}
+if(a==='edit-photo'&&!readonly){open('<h2>Our photograph</h2>'+photoFields()+btn('Save photo','photo-save',true));return}
+if(a==='photo-clear'){
+ const picker=main.querySelector('#planner-photo');
+ picker.value='';picker.classList.remove('chosen');
+ main.querySelector('.photo-fields img').src=picture();
+ main.querySelector('.photo-feedback').textContent='';
+ draftDirty=false;updateSaveIndicator();return;
+}
+if(a==='photo-save'||a==='photo-remove'){
+ if(a==='photo-save'&&!main.querySelector('#planner-photo').files.length){
+  main.querySelector('.photo-feedback').textContent='Choose a photo before saving.';return
+ }
+ if(await changePhoto(a==='photo-remove')){
+  render();status.textContent=a==='photo-save'?'Your planner photo is saved.':'Your planner photo was removed.';
+ }
+ return;
+}
 if(a==='story-add'){if(!readonly&&navigate('home'))addSomething();return}
 if(a==='mark-review'){root.querySelector('#couple-booking-tools button')?.click();return}
 if(a==='story-groups'||a==='story-waiting'){
@@ -272,19 +436,7 @@ if(a==='start-booking'){
 }
 if(a==='welcome'){navigate('welcome');return}
 if(a==='start'){navigate('setup');return}
-if(a==='setup-next'){
- if(setupBusy||readonly||saveFailed)return;
- setupBusy=true;b.disabled=true;
- data.names=[val('nameA').trim(),val('nameB').trim()];
- data.date=val('weddingDate');
- data.ready=true;
- draftDirty=false;
- try{
-  await save('Your wedding details are saved.');
-  if(!saveFailed)navigate('home');
- }finally{setupBusy=false;b.disabled=false;if(page==='setup'&&!saveFailed)render()}
- return;
-}
+if(['setup-next','setup-skip','setup-back'].includes(a)){await advanceSetup(a);return}
 if(navs.some(n=>n[0]===a)){navigate(a);return}if(a==='cancel'){if(draftDirty&&!confirm('Discard the changes in this form?'))return;draftDirty=false;root.querySelector('#ip-extra').hidden=true;updateSaveIndicator();return}
 if(a==='undo'){if(!undoState)return error('There is no change to undo in this session.');try{data=ivoryMerge.merge(undoState.after,undoState.before,data)}catch(e){return error('That change now conflicts with your partner’s edits. It was not undone.')}undoState=null;draftDirty=false;save('Last change undone.');render();return}
 if(a==='add-supplier'){supplierForm();return}if(a==='edit-supplier'){supplierForm(data.suppliers.find(s=>s.id===k));return}
