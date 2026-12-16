@@ -14,6 +14,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from flask import abort, jsonify, render_template, request, send_file
 from PIL import Image
+from .animated_invitations import validate_animation, presentation
 from .core import digest, date_valid
 from .stationery import build_layout, draw_png, validate, RENDER_LOCK
 
@@ -87,6 +88,9 @@ def validate_guest_fields(incoming,previous,db,wid):
                 if rendered.issues:raise ValueError('Check your '+kind+' stationery invitation first. '+rendered.issues[0])
         if not designs:raise ValueError('Save a day or evening invitation in Our stationery first.')
     result['_designs']=designs
+    animation = validate_animation(incoming.get('animated',previous.get('animated')))
+    if animation is not None:
+        result['animated'] = animation
     return result
 
 
@@ -147,6 +151,7 @@ class GuestExperience:
         replies={row['guest_id']:json.loads(row['choices']) for row in self.db().execute('SELECT * FROM guest_replies WHERE wedding_id=?',(w['id'],)) if row['meal']==meals.get(row['guest_id'])}
         designs={a:site.get('_designs',{}).get('evening' if a=='evening' else 'day') for a in audiences} if invitation or preview else {}
         return render_template('wedding.html',site=site,slug=slug,invitation=invitation,guests=guests,preview=preview,error=error,
+                               animation=presentation(site,audiences,guests) if invitation or preview else None,
                                audiences=audiences,designs=designs,courses={g['id']:courses_for(site,g['attendance']) for g in guests},
                                replies=replies,submitted=submitted,reply_version=reply_version(guests,site),saved=saved,today=date.today().isoformat(),
                                preview_courses={a:courses_for(site,a.title()) for a in audiences},

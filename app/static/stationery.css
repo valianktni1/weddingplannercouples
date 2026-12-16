@@ -32,3 +32,15 @@
 #ivory-planner.couple-app .stationery-crop output{float:right;color:var(--p-secondary)}
 #ivory-planner.couple-app #stationery-photo-upload{width:100%;min-width:0;max-width:100%}
 #ivory-planner.couple-app .stationery-crop p{font-size:15px}
+
+#ivory-planner .iv-intro:not([hidden]){
+ display:flex;align-items:center;margin:16px 0 32px;padding:clamp(18px,3vw,36px);border-radius:12px;
+ color:#33272a;background:#f5e9df url('/static/invitations/stitching.webp') right -35px center / 39% auto no-repeat;
+}
+#ivory-planner .iv-intro>div{width:61%}
+#ivory-planner.couple-app .iv-intro :is(h2,p,.eyebrow){color:#412f32!important}
+#ivory-planner .iv-intro .button{background:#772f42!important;color:#fffaf3!important}
+@media(max-width:680px){
+ #ivory-planner .iv-intro:not([hidden]){padding-top:clamp(114px,32vw,170px);background-position:top 8px center;background-size:auto clamp(96px,29vw,155px)}
+ #ivory-planner .iv-intro>div{width:100%}
+}

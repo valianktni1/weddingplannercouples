@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.11.1
+# Ivory Digital Wedding Planner — v1.12.0
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -777,3 +777,30 @@ Keep the printed rollback command. This update tests an isolated restore before 
 After the fourth setup step saves, iOS and Android users can add the planner to their home screen or choose Maybe later. The menu remains available on subsequent visits. The app requires an internet connection.
 
 Run the deployment steps above with `scripts/deploy-v1111.sh` for this release.
+
+## v1.12.0 • Animated digital invitations
+
+All active couples, including those with complimentary access, can choose an opening for their personal guest links. Go to Stationery or open the website editor and expand **Animated digital invitations**. Switch on the animation, select a design and colour, then preview both the day and evening wording. Music is optional and starts only after a guest chooses to open the envelope. The editor uses fictional recipients for previews.
+
+| Design | Colours |
+| --- | --- |
+| Embroidered Elegance | Powder blue, blush, ivory, sage |
+| The Silk Ribbon | Champagne, burgundy, emerald, dusty rose |
+| Enchanted Garden | Lavender, peach, blush, white |
+| Timeless Luxury | Black, midnight blue, forest green, ivory |
+
+Save the website to apply the setting to all personal links, including those already sent. The public page and the eight printable collections stay separate. Saving does not send invitations. Publish the website and create an invitation for the selected guests to copy the private link, share it via WhatsApp or use the existing email option. Only share a link with its intended recipients. The animation uses the events available on that link. RSVP and meal choices still use the existing guest form.
+
+Switch the animation off and save to remove it from all links without changing any responses. Guests can skip or replay the opening. Reduced motion preferences are respected. The invitation remains usable without the animation.
+
+The original floral embroidery, paper relief and garden artwork were generated for this release. The paper texture and seal were drawn in code. Animation, piano synthesis and the existing stationery fonts run locally in the browser. No external animation or music subscription is required.
+
+Run in the TrueNAS shell after saving any unfinished changes in the planner.
+
+```bash
+cd /mnt/apps/weddingplannercouples &&
+git pull --ff-only origin main &&
+sudo bash scripts/deploy-v1120.sh
+```
+
+Keep the printed rollback command. The script backs up the planner, checks a restore in isolation, builds the new image and verifies the running version. It keeps the local Compose configuration. No database migration is needed. Refresh open planner tabs after updating.
