@@ -18,7 +18,7 @@ const base=process.env.PLANNER_TEST_URL||'http://127.0.0.1:8765';
   assert(result.dockPosition!=='fixed'&&result.dockPosition!=='absolute','dock must occupy its own row');
   assert(result.width<=result.viewport+1,'horizontal page overflow');
  }
- const screens={home:'.wedding-intro',day:'[data-action="edit-day"]',test:'#s-a',calendar:'.cal-grid',money:'[data-action="edit-budget"]',suppliers:'[data-action="add-supplier"]',guests:'[data-action="add-guest"]',tasks:'[data-action="add-task"]',final:'[data-action="full-export"]',account:'[data-action="edit-details"]'};
+ const screens={home:'.wedding-intro',day:'[data-action="edit-day"]',test:'#s-ceremony',calendar:'.cal-grid',money:'[data-action="edit-budget"]',suppliers:'[data-action="add-supplier"]',guests:'[data-action="add-guest"]',tasks:'[data-action="add-task"]',final:'[data-action="full-export"]',account:'[data-action="edit-details"]'};
  for(const [key,selector] of Object.entries(screens)){
   await page.locator('.top [data-couple-menu]').click();await page.locator('#couple-menu [data-couple-page="'+key+'"]').click();await page.locator(selector).first().waitFor();assert.equal(await page.locator('#couple-menu').getAttribute('hidden'),'');
  }

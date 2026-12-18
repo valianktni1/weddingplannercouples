@@ -247,3 +247,23 @@ def test_new_included_collections_export_without_purchase_or_rewriting_existing_
     assert context(c)['drafts']['thanks']==before['drafts']['thanks']
     assert c.get('/api/state').json==plan
     db=database(app);assert db.execute('SELECT count(*) FROM purchases').fetchone()[0]==0;db.close()
+
+
+def test_preview_waits_briefly_for_collection_thumbnails(app, monkeypatch):
+    from unittest.mock import Mock
+
+    client = login(app)
+    _, data = save_design(client)
+    lock = Mock()
+    lock.acquire.side_effect = [True, False]
+    monkeypatch.setattr('app.stationery.RENDER_LOCK', lock)
+    endpoint = '/api/stationery/day/preview'
+    result = client.post(endpoint, json={'data': data}, headers=headers(client))
+    assert result.status_code == 200
+    lock.acquire.assert_called_once_with(timeout=3)
+    lock.release.assert_called_once_with()
+
+    # If capacity is still unavailable, keep the busy response and leave the lock alone.
+    result = client.post(endpoint, json={'data': data}, headers=headers(client))
+    assert result.status_code == 429
+    lock.release.assert_called_once_with()

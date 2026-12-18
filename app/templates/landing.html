@@ -1,13 +1,13 @@
-{% extends 'base.html' %}
+{% extends 'base.html' if request.path.startswith('/ivoryadmin') else 'entry.html' %}
 {% block head %}<script src="/static/planner-launch.js?v={{ version }}" defer></script>{% endblock %}
 {% block content %}
-<main class="setup">
-  <h1>Your wedding planner</h1>
+<main class="setup story entry-landing">
+  <header class="story-cover wedding-intro"><img src="/static/our-wedding.webp" alt=""><div class="cover-caption"><h1>Your wedding planner</h1></div></header>
   <a class="button primary" href="/login">Open my wedding planner</a>
   <p>Your bookings, guests and payments in one place—with a rehearsal to check whether the day fits together.</p>
   <aside class="notice" aria-label="Weddings By Mark couples">
     <strong>Complimentary access for Weddings By Mark couples</strong>
-    <p>Your wedding planner is included with your Weddings By Mark booking, at no extra cost. Open the invitation in your email to get started. You don’t need a trial.</p>
+    <p>Your wedding planner is included with your all-day Weddings By Mark booking, at no extra cost. Open the invitation in your email to get started. You don’t need a trial.</p>
     <details><summary>Can’t find your invitation?</summary><p>Check your junk folder or <a href="mailto:mark@perfectweddingsbymark.uk?subject=Planner%20invitation">ask Mark for another invitation</a>. Include the email you used to book.</p></details>
   </aside>
   <section class="panel">

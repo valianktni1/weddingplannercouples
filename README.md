@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.12.1
+# Ivory Digital Wedding Planner — v1.13.0
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -818,3 +818,21 @@ sudo bash scripts/deploy-v1121.sh
 ```
 
 Keep the printed rollback command. The updater backs up the data, checks the new sign-up flow with a temporary database in an isolated container and tests a restore before switching the planner. It then checks service health and the running sign-up page. No database migration is required.
+
+## v1.13.0 | Couple planner redesign
+
+The new layout runs from sign-up and setup through the couple’s planner. Home opens the next task or outstanding replies directly. Use the cover controls to show just the names and date on this device. The budget distinguishes committed costs from payments already made. Timing rehearsals compare the saved plan with delays and leave the schedule untouched.
+
+In Guests, filter by reply and update an answer without changing the guest’s other details. On a published wedding website, confirming the link action creates a **new private link** for that guest. Share it only with the named guest. Existing links keep working and the action sends no email.
+
+Save unfinished edits and run these commands in the TrueNAS shell.
+
+```bash
+cd /mnt/apps/weddingplannercouples &&
+git pull --ff-only origin main &&
+sudo bash scripts/deploy-v1130.sh
+```
+
+Keep the exact rollback command printed by this run. The updater saves the previous configuration and images, backs up planner data, builds the release, tests sign-up and checks a restore in isolation. It then recreates the planner web and worker services and checks the running version, assets and offer. No database migration is required. If either service fails after the switch, use the printed rollback command to restart the previous images with the existing data.
+
+Wait for `Planner 1.13.0 is responding`. Check the separate offer message and open https://planner.ivorydigital.uk/signup in a signed-out browser. Public registration, trial duration and price remain controlled by the administrator. The updater flags closed registration or a difference from 14 days and £25. It does not change billing or invitation delivery.

@@ -560,7 +560,8 @@ def register_stationery(app,db,auth,wedding,json_body,audit,rate):
     @auth()
     def stationery_preview(kind):
         kind_of(kind);w=wedding();rate('stationery-preview-'+w['id'],300,900,per_ip=False);config=validate(json_body().get('data'),kind)
-        if not RENDER_LOCK.acquire(blocking=False):abort(429,description='Another preview is being prepared. Please try again in a moment.')
+        # Collection thumbnails can still be rendering when the couple taps Save & preview.
+        if not RENDER_LOCK.acquire(timeout=3):abort(429,description='Another preview is being prepared. Please try again in a moment.')
         try:
             p=layouts_for(w,kind,config)[0];result=draw_png(p,900)
             return jsonify(image='data:image/png;base64,'+__import__('base64').b64encode(result).decode(),issues=list(dict.fromkeys(p.issues)))

@@ -30,12 +30,16 @@ def test_couple_tools_load_theme_without_mutating_shared_plan(app):
     assert client.get('/api/state').json == original
 
 
-def test_admin_and_auth_share_finish_keep_authentication_boundaries(app):
+def test_couple_and_admin_entry_themes_keep_authentication_boundaries(app):
     client = app.test_client()
     for route in ('/', '/login', '/recover', '/ivoryadmin/login'):
         response = client.get(route)
         assert response.status_code == 200
-        assert '/static/glass.css' in response.get_data(as_text=True)
+        html = response.get_data(as_text=True)
+        if route.startswith('/ivoryadmin'):
+            assert '/static/glass.css' in html and '/static/edition.css' not in html
+        else:
+            assert '/static/edition.css' in html and '/static/glass.css' not in html
     assert client.get('/ivoryadmin').status_code == 302
     admin = login(app, email='mark@example.com', admin=True)
     html = admin.get('/ivoryadmin').get_data(as_text=True)

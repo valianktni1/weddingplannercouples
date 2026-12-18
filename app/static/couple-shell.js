@@ -28,8 +28,16 @@
  search.addEventListener('input',filterMenu);
  menu.querySelector('[data-menu-search-clear]').addEventListener('click',()=>{search.value='';filterMenu();search.focus()});
  const mobile=()=>matchMedia('(max-width:760px)').matches;
- const editing=()=>!!document.activeElement?.matches('textarea,select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),[contenteditable="true"]');
- function themeLabel(){const button=root.querySelector('[data-theme-toggle]');if(button){button.title=button.textContent;button.setAttribute('aria-label',button.textContent)}}
+ const editing=()=>!!document.activeElement?.matches('textarea:not([readonly]),select,input:not([readonly]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),[contenteditable="true"]');
+ function themeLabel(){
+  const button=root.querySelector('[data-theme-toggle]');if(!button)return;
+  const dark=root.classList.contains('dark');
+  button.title=dark?'Light mode':'Dark mode';
+  button.setAttribute('aria-label',button.title);
+  button.innerHTML=`<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/static/planner-symbols.svg#${dark?'sun':'moon'}"/></svg><span>${button.title}</span>`;
+ }
+ root.addEventListener('ivory:theme',themeLabel);
+
  function fit(){
   const height=window.visualViewport?.height||window.innerHeight;
   root.style.setProperty('--couple-viewport-height',height+'px');
@@ -67,9 +75,14 @@
  root.addEventListener('ivory:page',e=>{
   const {page,setup:inSetup}=e.detail;setup=inSetup;root.querySelectorAll('[data-couple-menu]').forEach(b=>b.hidden=setup);
   root.dataset.plannerPage=page;
-  root.querySelectorAll('[data-couple-page]').forEach(a=>{if(a.dataset.couplePage===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  root.querySelectorAll('[data-couple-page]').forEach(a=>{if(a.dataset.couplePage===page || (a.closest('#couple-dock') && a.dataset.couplePage==='day' && ['test','final'].includes(page)))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   setMenu(false);
-  if(lastPage!==page){lastPage=page;restorePosition(page)}
+  if(lastPage!==page){
+   lastPage=page;restorePosition(page);
+   const content=root.querySelector('#ip-main');
+   if(content&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    content.animate?.([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});
+  }
   fit();
  });
  root.addEventListener('focusin',fit);root.addEventListener('focusout',()=>requestAnimationFrame(fit));

@@ -102,7 +102,7 @@ class DeploymentSequenceTests(unittest.TestCase):
         root = Path(temporary.name)
         repo = root / 'repo'
         (repo / 'scripts').mkdir(parents=True)
-        deploy_script = os.environ.get('PLANNER_DEPLOY_TEST_SCRIPT', 'deploy-v140.sh')
+        deploy_script = os.environ.get('PLANNER_DEPLOY_TEST_SCRIPT', 'deploy-v1130.sh')
         for name in (deploy_script, 'prepare_v140_release.py'):
             shutil.copy2(SCRIPT.parent / name, repo / 'scripts' / name)
         backup = root / 'backups'
@@ -114,6 +114,8 @@ class DeploymentSequenceTests(unittest.TestCase):
                           .replace('/mnt/apps_snaps_progs/weddingplannercouples-restore-test', str(restore)))
         (repo / 'compose.yaml').write_text('{}')
         (repo / 'tracked-code.txt').write_text('original')
+        (repo / 'tests').mkdir()
+        shutil.copy2(SCRIPT.parents[1] / 'tests' / 'test_signup_page.py', repo / 'tests')
         def git(*args):
             subprocess.run(['git', *args], cwd=repo, check=True, capture_output=True)
         git('init', '-q')
@@ -152,7 +154,7 @@ if args[0] == 'compose':
     elif command[:1] == ['build'] and os.environ['FAIL_STAGE'] == 'build':
         sys.exit(6)
 elif args[0] == 'inspect':
-    print('true' if 'Running' in args[2] else 'sha256:previous-' + args[-1])
+    print('healthy' if 'Health.Status' in args[2] else 'true' if 'Running' in args[2] else 'sha256:previous-' + args[-1])
 elif args[0] == 'run' and 'scripts/test_restore.py' in args and os.environ['FAIL_STAGE'] == 'restore':
     sys.exit(7)
 """)
