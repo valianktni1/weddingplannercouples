@@ -230,7 +230,8 @@ def create_app(test_config=None):
             return redirect('/trial-interest')
         if request.method=='GET':
             days = settings['trial_days']
-            return render_template('signup.html', trial_days=days, price_pence=settings['price_pence'],
+            code=request.args.get('ivc','')
+            return render_template('signup.html', campaign_code=code if re.fullmatch('[0-9a-f]{20}',code) else '', trial_days=days, price_pence=settings['price_pence'],
                                    title=f'Start your {days}-day free trial | Ivory Wedding Planner')
         rate('signup',100,3600)
         email=request.form.get('email','').lower().strip();password=request.form.get('password','')
@@ -246,6 +247,10 @@ def create_app(test_config=None):
         value=token('verify',user=uid)
         queue(email,'Verify your wedding planner email',app.config['APP_URL']+'/verify/'+value)
         audit('Couple account registered',wid)
+        # A campaign is shared by the entire placement. Never copy an arbitrary URL.
+        code=request.form.get('ivc','')
+        if request.form.get('share_source')=='yes' and re.fullmatch('[0-9a-f]{20}',code):
+            audit('Signup campaign '+code,wid)
         return render_template('message.html',title='Check your email',message='Open the verification email and confirm your address, then sign in with the password you just chose. Your planner will guide you through setup. If you cannot find the email, check your spam or junk folder; you can request another from the sign-in page.')
     @app.route('/verify/<value>',methods=['GET','POST'])
     def verify(value):

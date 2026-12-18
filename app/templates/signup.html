@@ -37,6 +37,11 @@
         <span>Password <small>At least 12 characters</small></span>
         <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
       </label>
+      {% if campaign_code %}
+      <input type="hidden" name="ivc" value="{{ campaign_code }}">
+      <label class="hint"><input type="checkbox" name="share_source" value="yes" style="width:1.2em;height:1.2em;min-height:0;vertical-align:middle">
+        Optional. Let Ivory Digital link this campaign to my trial and any later payment to see which offers work.</label>
+      {% endif %}
       <p class="hint">By creating an account you agree to the <a href="/?welcome=1#terms">terms of use</a> and <a href="/?welcome=1#privacy">privacy notice</a>.</p>
       <button type="submit" class="primary">Start my {{ trial_days }}-day free trial</button>
       <p class="signin">Already have a planner? <a href="/login">Sign in</a></p>
