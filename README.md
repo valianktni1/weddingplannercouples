@@ -1,4 +1,4 @@
-# Ivory Digital Wedding Planner — v1.12.0
+# Ivory Digital Wedding Planner — v1.12.1
 
 This is the server-backed first release, not the earlier HTML demonstration. It includes a shared planner, partner accounts, wedding websites and individual guest RSVPs, plus Mark’s superadmin area.
 
@@ -804,3 +804,17 @@ sudo bash scripts/deploy-v1120.sh
 ```
 
 Keep the printed rollback command. The script backs up the planner, checks a restore in isolation, builds the new image and verifies the running version. It keeps the local Compose configuration. No database migration is needed. Refresh open planner tabs after updating.
+
+## v1.12.1 | Wedding planner sign-up
+
+The public sign-up page uses the couple dashboard’s photo, fonts and colour scheme. Couples with a Weddings By Mark all-day package can use their emailed invitation and skip the trial. The trial length and one-off price for separate bookings come from the existing planner settings. This release leaves payments, access rules, invitation delivery and existing accounts unchanged.
+
+Save any unfinished edits in the planner. Run these commands in the TrueNAS shell.
+
+```bash
+cd /mnt/apps/weddingplannercouples &&
+git pull --ff-only origin main &&
+sudo bash scripts/deploy-v1121.sh
+```
+
+Keep the printed rollback command. The updater backs up the data, checks the new sign-up flow with a temporary database in an isolated container and tests a restore before switching the planner. It then checks service health and the running sign-up page. No database migration is required.

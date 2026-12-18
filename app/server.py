@@ -24,7 +24,7 @@ from .invitation_mail import invitation_email, SENDER_NAME
 from .day_hub import register_hub,journey as hub_journey
 from .guest_experience import GuestExperience,validate_guest_fields
 
-VERSION='1.12.0'
+VERSION='1.12.1'
 def create_app(test_config=None):
     app=Flask(__name__)
     app.config.update(DATA_DIR=os.environ.get('DATA_DIR','/data'), BACKUP_DIR=os.environ.get('BACKUP_DIR','/backups'),
@@ -228,7 +228,10 @@ def create_app(test_config=None):
         settings=config(db())
         if not settings['signups_enabled']:
             return redirect('/trial-interest')
-        if request.method=='GET': return render_template('auth.html',mode='signup',title='Create your planner')
+        if request.method=='GET':
+            days = settings['trial_days']
+            return render_template('signup.html', trial_days=days, price_pence=settings['price_pence'],
+                                   title=f'Start your {days}-day free trial | Ivory Wedding Planner')
         rate('signup',100,3600)
         email=request.form.get('email','').lower().strip();password=request.form.get('password','')
         if not valid_email(email) or not password_ok(password): raise ValueError('Use a valid email and a password of at least 12 characters.')

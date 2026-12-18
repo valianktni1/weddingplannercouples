@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block body_class %}couple-page signup-page{% endblock %}
+{% block app_class %}couple-app signup{% endblock %}
+{% block glass_assets %}
+  <link rel="stylesheet" href="/static/lifestyle.css?v={{ version }}">
+  <link rel="stylesheet" href="/static/signup.css?v={{ version }}">
+{% endblock %}
+{% block brand_name %}<img src="/static/ivory-digital.webp" width="60" height="60" alt="Ivory Digital">Wedding Planner{% endblock %}
+{% block brand_subtitle %}{% endblock %}
+{% block content %}
+<main class="story">
+  <header class="story-cover wedding-intro">
+    <h1>Start your <em>{{ trial_days }}-day free trial</em></h1>
+    <p>No card needed. No automatic charges.</p>
+    <img src="/static/our-wedding.webp" width="1240" height="844" alt="" fetchpriority="high">
+  </header>
+
+  <div class="signup-layout">
+    <div class="access-options">
+      <section aria-labelledby="booked">
+        <h2 id="booked">Booked with Weddings By Mark?</h2>
+        <p><strong>Your planner stays free</strong> with your all-day package. We’ll email you a personal link when we confirm your booking. Use that link and skip the trial.</p>
+        <p class="hint">Can’t find your link? <a href="mailto:mark@perfectweddingsbymark.uk?subject=Planner%20invitation">Ask Mark to resend it</a>.</p>
+      </section>
+      <section aria-labelledby="separate">
+        <h2 id="separate">Not booked with Weddings By Mark?</h2>
+        {% if price_pence %}
+          {% set price = price_pence // 100 if price_pence % 100 == 0 else '%.2f'|format(price_pence / 100) %}
+          <p>After your free trial, it’s a <strong>one-off payment of £{{ price }}</strong> for both of you if you choose to continue. There’s no subscription.</p>
+        {% else %}
+          <p>You can try the planner free for {{ trial_days }} days. We’ll confirm the price before you choose whether to continue.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <form method="post" class="panel" aria-labelledby="create-plan">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h2 id="create-plan">Create your planner</h2>
+      <p>We’ll email you a verification link. Once you’ve signed in, you can invite your partner.</p>
+      <label class="field" for="signup-email">
+        <span>Email address</span>
+        <input id="signup-email" name="email" type="email" autocomplete="email" spellcheck="false" required>
+      </label>
+      <label class="field" for="signup-password">
+        <span>Password <small>At least 12 characters</small></span>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+      </label>
+      <p class="hint">By creating an account you agree to the <a href="/?welcome=1#terms">terms of use</a> and <a href="/?welcome=1#privacy">privacy notice</a>.</p>
+      <button type="submit" class="primary">Start my {{ trial_days }}-day free trial</button>
+      <p class="signin">Already have a planner? <a href="/login">Sign in</a></p>
+    </form>
+  </div>
+</main>
+{% endblock %}

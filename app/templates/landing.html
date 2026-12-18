@@ -26,8 +26,8 @@
     </div>
   </section>
   {% if settings.refund_terms %}<details class="panel"><summary>Refund terms</summary><p class="preserve">{{ settings.refund_terms }}</p></details>{% endif %}
-  {% if settings.terms_text %}<details><summary>Terms of use</summary><p class="preserve">{{ settings.terms_text }}</p></details>{% endif %}
-  {% if settings.privacy_text %}<details><summary>Privacy notice</summary><p class="preserve">{{ settings.privacy_text }}</p></details>{% endif %}
+  {% if settings.terms_text %}<details id="terms"><summary>Terms of use</summary><p class="preserve">{{ settings.terms_text }}</p></details>{% endif %}
+  {% if settings.privacy_text %}<details id="privacy"><summary>Privacy notice</summary><p class="preserve">{{ settings.privacy_text }}</p></details>{% endif %}
   <p class="hint"><a href="/ivoryadmin">Administrator sign-in</a></p>
 </main>
 {% endblock %}

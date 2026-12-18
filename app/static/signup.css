@@ -1,0 +1,81 @@
+/* Share the couple dashboard's typography, theme, cover and portrait. */
+body.signup-page { padding: 0; }
+body.signup-page:has(.signup.dark) { background: #201c20; }
+#ivory-planner.signup {
+  max-width: 1120px;
+  padding: 0 clamp(16px, 4vw, 40px);
+  min-height: 100vh;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+#ivory-planner.signup > .top { padding: 16px 0; flex-wrap: wrap; }
+#ivory-planner.signup > .top .actions { width: auto; }
+#ivory-planner.signup > .top [data-theme-toggle] {
+  padding: 8px 15px;
+  width: auto;
+  min-height: 44px;
+  font-size: 15px;
+  border: 1px solid var(--p-border);
+  border-radius: 32px;
+}
+#ivory-planner.signup .story .story-cover.wedding-intro h1 { margin: 0 0 14px; }
+#ivory-planner.signup h1 em {
+  display: block;
+  -webkit-text-fill-color: currentColor;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+#ivory-planner.signup .story .story-cover.wedding-intro p { margin: 0; color: var(--p-text); }
+#ivory-planner.signup .signup-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+  margin: 28px 0;
+}
+#ivory-planner.signup .access-options { min-width: 0; padding: 20px 0 0 12px; }
+#ivory-planner.signup h2 { text-wrap: balance; }
+#ivory-planner.signup .access-options section + section {
+  margin-top: 26px;
+  padding-top: 26px;
+  border-top: 1px solid var(--p-border);
+}
+#ivory-planner.signup .access-options p { font-size: 18px; line-height: 1.5; margin-bottom: 10px; }
+#ivory-planner.signup .access-options strong { color: var(--p-brand); font-weight: 600; }
+#ivory-planner.signup .access-options .hint { font-size: 16px; margin: 0; }
+#ivory-planner.signup .panel {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 24px;
+  border-color: var(--p-border);
+}
+#ivory-planner.signup .panel h2 { margin-bottom: 6px; }
+#ivory-planner.signup .panel p, #ivory-planner.signup small { color: var(--p-secondary); }
+#ivory-planner.signup .field small { margin-left: 6px; font-size: 14px; display: inline-block; }
+#ivory-planner.signup .field input { font-size: 17px; border-color: var(--p-secondary); }
+#ivory-planner.signup .primary { width: 100%; }
+#ivory-planner.signup button { cursor: pointer; }
+#ivory-planner.signup button:hover { filter: brightness(.96); }
+#ivory-planner.signup .signin { text-align: center; margin: 16px 0 0; }
+#ivory-planner.signup a:not(.brand) { text-underline-offset: .18em; }
+#ivory-planner.signup :is(input,button,a):focus-visible { outline: 3px solid var(--p-brand); outline-offset: 3px; }
+#ivory-planner.signup .foot { background: transparent; padding: 18px 0; font-size: 14px; }
+@media (max-width: 760px) {
+  #ivory-planner.signup > .top { padding: 10px 0; }
+  #ivory-planner.signup > .top .brand { font-size: 18px; gap: 6px; }
+  #ivory-planner.signup > .top .brand img { width: 44px; height: 44px; }
+  #ivory-planner.signup > .top [data-theme-toggle] { padding: 6px 10px; font-size: 14px; }
+  #ivory-planner.signup .signup-layout { grid-template-columns: minmax(0,1fr); margin: 18px auto; gap: 18px; }
+  #ivory-planner.signup .access-options { padding: 0 4px; }
+  #ivory-planner.signup .access-options p { font-size: 16px; margin-bottom: 5px; line-height: 1.4; }
+  #ivory-planner.signup .access-options section + section { margin-top: 16px; padding-top: 16px; }
+  #ivory-planner.signup .access-options section:last-child p { margin-bottom: 0; }
+  #ivory-planner.signup h2 { font-size: 23px; margin-bottom: 8px; }
+  #ivory-planner.signup .story .story-cover.wedding-intro h1 { font-size: clamp(26px, 7.4vw, 40px); margin-bottom: 8px; }
+  #ivory-planner.signup .story-cover.wedding-intro > img { object-position: 49% 50%; }
+  #ivory-planner.signup .panel { padding: 18px; }
+}
+@media (max-width: 360px) {
+  #ivory-planner.signup > .top .brand { font-size: 16px; }
+  #ivory-planner.signup .primary { padding-inline: 12px; }
+}
